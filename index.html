@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>SMC Checklist</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --font: 'Be Vietnam Pro', -apple-system, sans-serif;
+  --bg:      var(--tg-theme-bg-color, #ffffff);
+  --bg2:     var(--tg-theme-secondary-bg-color, #f2f2f7);
+  --text:    var(--tg-theme-text-color, #1a1a1a);
+  --hint:    var(--tg-theme-hint-color, #8e8e93);
+  --link:    var(--tg-theme-link-color, #007aff);
+  --btn:     var(--tg-theme-button-color, #007aff);
+  --btn-txt: var(--tg-theme-button-text-color, #ffffff);
+  --border:  rgba(128,128,128,0.18);
+  --border2: rgba(128,128,128,0.30);
+  --green-bg:   #eaf3de; --green-text:  #2d5a0e; --green-bd: #639922;
+  --red-bg:     #fcebeb; --red-text:    #8b1f1f; --red-bd:   #d94444;
+  --blue-bg:    #e6f1fb; --blue-text:   #0c447c;
+  --amber-bg:   #faeeda; --amber-text:  #633806;
+  --purple-bg:  #eeedfe; --purple-text: #3c3489;
+  --pink-bg:    #fbeaf0; --pink-text:   #72243e;
+  --r: 10px; --r-sm: 6px; --r-pill: 20px;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--font);
+  background: var(--bg2);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.55;
+  padding-bottom: 100px;
+}
+
+/* ── STICKY HEADER ── */
+.header {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--bg);
+  border-bottom: 0.5px solid var(--border);
+  padding: 12px 16px 10px;
+}
+.header-row { display: flex; align-items: center; gap: 10px; }
+.header-icon {
+  width: 36px; height: 36px; border-radius: 8px;
+  background: var(--bg2); border: 0.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.header-title { font-size: 16px; font-weight: 600; color: var(--text); }
+.header-sub   { font-size: 12px; color: var(--hint); margin-top: 1px; }
+.reset-btn {
+  margin-left: auto;
+  border: 0.5px solid var(--border2);
+  border-radius: var(--r-sm);
+  padding: 6px 12px;
+  font-size: 12px; font-weight: 500;
+  font-family: var(--font);
+  cursor: pointer; color: var(--hint);
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.reset-btn:active { background: var(--bg2); }
+
+/* ── SCORE BAR ── */
+.score-bar {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 8px; padding: 12px 16px 0;
+}
+.score-card {
+  background: var(--bg);
+  border-radius: var(--r);
+  padding: 10px 8px;
+  text-align: center;
+  border: 0.5px solid var(--border);
+}
+.score-card .val { font-size: 20px; font-weight: 600; color: var(--text); }
+.score-card .lbl { font-size: 11px; color: var(--hint); margin-top: 2px; font-weight: 500; }
+.progress-bg { height: 4px; background: var(--bg2); border-radius: 10px; overflow: hidden; margin-top: 7px; }
+.progress-fill { height: 100%; border-radius: 10px; background: var(--green-bd); transition: width .4s; }
+
+/* ── VERDICT ── */
+.verdict-wrap { padding: 10px 16px 0; }
+.verdict {
+  padding: 11px 14px;
+  border-radius: var(--r);
+  font-size: 13px; font-weight: 500;
+  border: 0.5px solid;
+  display: none;
+}
+.verdict.buy     { background: var(--green-bg);  color: var(--green-text);  border-color: var(--green-bd); display: block; }
+.verdict.sell    { background: var(--red-bg);    color: var(--red-text);    border-color: var(--red-bd);   display: block; }
+.verdict.neutral { background: var(--bg);        color: var(--hint);        border-color: var(--border2);  display: block; }
+
+/* ── SECTIONS ── */
+.content { padding: 10px 16px 0; }
+.section { margin-bottom: 18px; }
+.section-title {
+  font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .07em;
+  color: var(--hint);
+  padding: 0 4px 7px;
+  border-bottom: 0.5px solid var(--border);
+  margin-bottom: 0;
+}
+
+.card {
+  background: var(--bg);
+  border-radius: var(--r);
+  border: 0.5px solid var(--border);
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.item {
+  padding: 11px 14px;
+  border-bottom: 0.5px solid var(--border);
+}
+.item:last-child { border-bottom: none; }
+
+.item-label {
+  display: flex; align-items: flex-start; gap: 7px;
+  margin-bottom: 8px;
+}
+.item-label span {
+  font-size: 14px; color: var(--text); line-height: 1.5;
+}
+
+.tag {
+  font-size: 10px; font-weight: 600;
+  padding: 2px 7px; border-radius: var(--r-pill);
+  white-space: nowrap; flex-shrink: 0; margin-top: 1px;
+}
+.tag-d      { background: var(--pink-bg);   color: var(--pink-text); }
+.tag-h4     { background: var(--purple-bg); color: var(--purple-text); }
+.tag-h1     { background: var(--amber-bg);  color: var(--amber-text); }
+
+.radio-group { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.radio-btn {
+  border: 0.5px solid var(--border2);
+  border-radius: var(--r-pill);
+  padding: 6px 13px;
+  font-size: 13px; font-weight: 500;
+  font-family: var(--font);
+  cursor: pointer; color: var(--hint);
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  min-height: 34px;
+  transition: opacity .1s;
+}
+.radio-btn:active { opacity: .7; }
+
+.sel-buy  { background: var(--green-bg);  border-color: var(--green-bd); color: var(--green-text); }
+.sel-sell { background: var(--red-bg);    border-color: var(--red-bd);   color: var(--red-text);   }
+.sel-yes  { background: var(--green-bg);  border-color: var(--green-bd); color: var(--green-text); }
+.sel-no   { background: var(--red-bg);    border-color: var(--red-bd);   color: var(--red-text);   }
+.sel-pos  { background: var(--green-bg);  border-color: var(--green-bd); color: var(--green-text); }
+.sel-neg  { background: var(--red-bg);    border-color: var(--red-bd);   color: var(--red-text);   }
+
+/* ── SHARE BUTTON ── */
+.share-wrap { padding: 14px 16px 0; }
+.share-btn {
+  width: 100%;
+  background: var(--btn); color: var(--btn-txt);
+  border: none; border-radius: var(--r);
+  padding: 14px;
+  font-size: 15px; font-weight: 600;
+  font-family: var(--font);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.share-btn:active { opacity: .85; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-row">
+    <div class="header-icon">&#9998;</div>
+    <div>
+      <div class="header-title">SMC/ICT Checklist</div>
+      <div class="header-sub">Xác nhận điều kiện trước khi vào lệnh</div>
+    </div>
+    <button class="reset-btn" onclick="resetAll()">&#8635; Reset</button>
+  </div>
+</div>
+
+<!-- SCORE -->
+<div class="score-bar">
+  <div class="score-card">
+    <div class="val" id="sc-total">0/15</div>
+    <div class="lbl">Hoàn thành</div>
+    <div class="progress-bg"><div class="progress-fill" id="pg-total" style="width:0%"></div></div>
+  </div>
+  <div class="score-card">
+    <div class="val" id="sc-buy" style="color:var(--green-text)">0</div>
+    <div class="lbl">BUY signals</div>
+  </div>
+  <div class="score-card">
+    <div class="val" id="sc-sell" style="color:var(--red-text)">0</div>
+    <div class="lbl">SELL signals</div>
+  </div>
+</div>
+
+<!-- VERDICT -->
+<div class="verdict-wrap">
+  <div id="verdict-box" class="verdict"></div>
+</div>
+
+<div class="content">
+
+<!-- 1. PDA ZONES -->
+<div class="section">
+  <div class="section-title">PDA Zones &nbsp;(OB / FVG / MSS)</div>
+  <div class="card">
+    <div class="item">
+      <div class="item-label"><span class="tag tag-d">D</span><span>Giá gần NEW / OLD PDA — khung <strong>Day</strong></span></div>
+      <div class="radio-group">
+        <button class="radio-btn" data-id="pda-d" data-val="buy" onclick="pick(this,'buy')">BUY zone</button>
+        <button class="radio-btn" data-id="pda-d" data-val="sell" onclick="pick(this,'sell')">SELL zone</button>
+        <button class="radio-btn" data-id="pda-d" data-val="no" onclick="pick(this,'no')">Không</button>
+      </div>
+    </div>
+    <div class="item">
+      <div class="item-label"><span class="tag tag-h4">H4</span><span>Giá gần NEW / OLD PDA — khung <strong>H4</strong></span></div>
+      <div class="radio-group">
+        <button class="radio-btn" data-id="pda-h4" data-val="buy" onclick="pick(this,'buy')">BUY zone</button>
+        <button class="radio-btn" data-id="pda-h4" data-val="sell" onclick="pick(this,'sell')">SELL zone</button>
+        <button class="radio-btn" data-id="pda-h4" data-val="no" onclick="pick(this,'no')">Không</button>
+      </div>
+    </div>
+    <div class="item">
+      <div class="item-label"><span class="tag tag-h1">H1</span><span>Giá gần NEW / OLD PDA — khung <strong>H1</strong></span></div>
+      <div class="radio-group">
+        <button class="radio-btn" data-id="pda-h1" data-val="buy" onclick="pick(this,'buy')">BUY zone</button>
+        <button class="radio-btn" data-id="pda-h1" data-val="sell" onclick="pick(this,'sell')">SELL zone</button>
+        <button class="radio-btn" data-id="pda-h1" data-val="no" onclick="pick(this,'no')">Không</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. XU HƯỚNG -->
+<div class="section">
+  <div class="section-title">Xác định xu hướng</div>
+  <div class="card">
+    <div class="item">
+      <div class="item-label"><span class="tag tag-h4">H4</span><span>Trend theo PDA H4 mới tạo</span></div>
+      <div class="radio-group">
+        <button class="radio-btn" data-id="trend-h4" data-val="buy" onclick="pick(this,'buy')">BUY</button>
+        <button class="radio-btn" data-id="trend-h4" data-val="sell" onclick="pick(this,'sell')">SELL</button>
+      </div>
+    </div>
+    <div class="item">
+      <div class="item-label"><span class="tag tag-h1">H1</span><span>2 đỉnh thấp dần (DOW break / CISD) → SELL</span></div>
+      <div class="radio-group">
+        <button class="radio-btn" data-id="dow-sell" data-val="yes" onclick="pick(this,'sell')">Có ✔</button>
+        <button class="radio-btn" data-id="dow-sell" data-val="no" onclick="pick(this,'no')">Chưa</button>
+      </div>
+    </div>
+    <div class="item">
+      <div class="item-label"><span class="tag tag-h1">H1</span><span>2 đáy cao dần (DOW break / CISD) → BUY</span></div>
+      <div class="radio-group">
+        <button class="radio-btn" data-id="dow-buy" data-val="yes" onclick="pick(this,'buy')">Có ✔</button>
+        <button class="radio-btn" data-id="dow-buy" data-val="no" onclick="pick(this,'no')">Chưa</button>
+      </div>
+    </div>
+    <div class="item">
+      <div class="item-label"><span class="tag tag-h1">H1</span><span>Nến H1 đóng tạo: FVG / IFVG / Breaker / OB</span></div>
+      <div class="radio-group">
+        <button class="radio-btn" data-id="struct-h1" data-val="yes" onclick="pick(this,'yes')">Có ✔</button>
+        <button class="radio-btn" data-id="struct-h1" data-val="no" onclick="pick(this,'no')">Không</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 3. MACD H1 -->
+<div class="section">
+  <div class="section-title">MACD — Khung H1</div>
+  <div class="card">
+    <div class="item">
+      <div class="item-label"><span class="tag tag-h1">H1</span><span>MACD cross đường 0 khi đóng nến</span></div>
+      <div class="radio-group">
+        <button class="radio-btn" data-id="macd-cross" data-val="yes" onclick="pick(this,'yes')">Có ✔</button>
+        <button class="radio-btn" data-id="macd-cross" data-val="no" onclick="pick(this,'no')">Không</button>
+      </div>
+    </div>
+    <div class="item">
+      <div class="item-label"><span class="tag tag-h1">H1</span><span>Signal H1</span></div>
+      <div class="radio-group">
+        <button class="radio-btn" data-id="signal-h1" data-val="pos" onclick="pick(this,'buy')">&gt; 0 &nbsp;(BUY)</button>
+        <button class="radio-btn" data-id="signal-h1" data-val="neg" onclick="pick(this,'sell')">&lt; 0 &nbsp;(SELL)</button>
+      </div>
+    </div>
+    <div class="item">
+      <div class="item-label"><span class="tag tag-h1">H1</span><span>Histogram H1</span></div>
+      <div class="radio-group">
+        <button class="radio-btn" data-id="hist-h1" data-val="pos" onclick="pick(this,'buy')">&gt; 0 &nbsp;(BUY)</button>
+        <button class="radio-btn" data-id="hist-h1" data-val="neg" onclick="pick(this,'sell')">&lt; 0 &nbsp;(SELL)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 4. MACD H4 -->
+<div class="section">
+  <div class="section-title">MACD — Khung H4</div>
+  <div class="card">
+    <div class="item">
+      <div class="item-label"><span class="tag tag-h4">H4</span><span>MACD H4</span></div>
+      <div class="radio-group">
+        <button class="radio-btn" data-id="macd-h4" data-val="pos" onclick="pick(this,'buy')">&gt; 0 &nbsp;(BUY)</button>
+        <button class="radio-btn" data-id="macd-h4" data-val="neg" onclick="pick(this,'sell')">&lt; 0 &nbsp;(SELL)</button>
+      </div>
+    </div>
+    <div class="item">
+      <div class="item-label"><span class="tag tag-h4">H4</span><span>Signal H4</span></div>
+      <div class="radio-group">
+        <button class="radio-btn" data-id="signal-h4" data-val="pos" onclick="pick(this,'buy')">&gt; 0 &nbsp;(BUY)</button>
+        <button class="radio-btn" data-id="signal-h4" data-val="neg" onclick="pick(this,'sell')">&lt; 0 &nbsp;(SELL)</button>
+      </div>
+    </div>
+    <div class="item">
+      <div class="item-label"><span class="tag tag-h4">H4</span><span>Histogram H4</span></div>
+      <div class="radio-group">
+        <button class="radio-btn" data-id="hist-h4" data-val="pos" onclick="pick(this,'buy')">&gt; 0 &nbsp;(BUY)</button>
+        <button class="radio-btn" data-id="hist-h4" data-val="neg" onclick="pick(this,'sell')">&lt; 0 &nbsp;(SELL)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 5. EMA -->
+<div class="section">
+  <div class="section-title">EMA10 vs EMA90</div>
+  <div class="card">
+    <div class="item">
+      <div class="item-label"><span class="tag tag-h1">H1</span><span>EMA10 vs EMA90 — H1</span></div>
+      <div class="radio-group">
+        <button class="radio-btn" data-id="ema-h1" data-val="buy" onclick="pick(this,'buy')">EMA10 &gt; EMA90 &nbsp;(BUY)</button>
+        <button class="radio-btn" data-id="ema-h1" data-val="sell" onclick="pick(this,'sell')">EMA10 &lt; EMA90 &nbsp;(SELL)</button>
+      </div>
+    </div>
+    <div class="item">
+      <div class="item-label"><span class="tag tag-h4">H4</span><span>EMA10 vs EMA90 — H4</span></div>
+      <div class="radio-group">
+        <button class="radio-btn" data-id="ema-h4" data-val="buy" onclick="pick(this,'buy')">EMA10 &gt; EMA90 &nbsp;(BUY)</button>
+        <button class="radio-btn" data-id="ema-h4" data-val="sell" onclick="pick(this,'sell')">EMA10 &lt; EMA90 &nbsp;(SELL)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SHARE BUTTON -->
+<div class="share-wrap">
+  <button class="share-btn" onclick="sendResult()">&#128228; Gửi kết quả vào chat</button>
+</div>
+
+</div><!-- end .content -->
+
+<script>
+var tg = window.Telegram && window.Telegram.WebApp;
+if (tg) {
+  tg.ready();
+  tg.expand();
+}
+
+var state = {};
+var TOTAL = 15;
+
+function pick(btn, direction) {
+  var id = btn.dataset.id;
+  var val = btn.dataset.val;
+  document.querySelectorAll('[data-id="' + id + '"]').forEach(function(b) {
+    b.className = 'radio-btn';
+  });
+  var classMap = { buy:'sel-buy', sell:'sel-sell', yes:'sel-yes', no:'sel-no', pos:'sel-pos', neg:'sel-neg' };
+  btn.classList.add(classMap[val] || 'sel-yes');
+  state[id] = direction;
+  update();
+}
+
+function update() {
+  var vals   = Object.values(state);
+  var buys   = vals.filter(function(v){ return v === 'buy'; }).length;
+  var sells  = vals.filter(function(v){ return v === 'sell'; }).length;
+  var yes    = vals.filter(function(v){ return v === 'yes'; }).length;
+  var total  = Object.keys(state).length;
+  var netBuy = buys + yes;
+
+  document.getElementById('sc-total').textContent = total + '/' + TOTAL;
+  document.getElementById('sc-buy').textContent   = netBuy;
+  document.getElementById('sc-sell').textContent  = sells;
+  document.getElementById('pg-total').style.width = Math.round(total / TOTAL * 100) + '%';
+
+  var box = document.getElementById('verdict-box');
+  if (total < 8) { box.style.display = 'none'; return; }
+  if (netBuy > sells + 2) {
+    box.className = 'verdict buy';
+    box.textContent = '▲ Thiên hướng BUY — ' + netBuy + ' điều kiện xác nhận tăng';
+  } else if (sells > netBuy + 2) {
+    box.className = 'verdict sell';
+    box.textContent = '▼ Thiên hướng SELL — ' + sells + ' điều kiện xác nhận giảm';
+  } else {
+    box.className = 'verdict neutral';
+    box.textContent = '— Tín hiệu trung tính — chưa đủ xác nhận rõ hướng';
+  }
+
+  if (tg && tg.MainButton) {
+    if (total >= 8) {
+      tg.MainButton.setText('Gửi kết quả vào chat');
+      tg.MainButton.show();
+    } else {
+      tg.MainButton.hide();
+    }
+  }
+}
+
+function buildResultText() {
+  var vals   = Object.values(state);
+  var buys   = vals.filter(function(v){ return v === 'buy'; }).length;
+  var sells  = vals.filter(function(v){ return v === 'sell'; }).length;
+  var yes    = vals.filter(function(v){ return v === 'yes'; }).length;
+  var total  = Object.keys(state).length;
+  var netBuy = buys + yes;
+  var verdict = netBuy > sells + 2 ? '▲ THIÊN HƯỚNG BUY' : sells > netBuy + 2 ? '▼ THIÊN HƯỚNG SELL' : '— TRUNG TÍNH';
+
+  var labelMap = {
+    'pda-d':'PDA Day','pda-h4':'PDA H4','pda-h1':'PDA H1',
+    'trend-h4':'Trend H4','dow-sell':'Đỉnh thấp dần','dow-buy':'Đáy cao dần',
+    'struct-h1':'FVG/OB H1','macd-cross':'MACD cross 0',
+    'signal-h1':'Signal H1','hist-h1':'Histogram H1',
+    'macd-h4':'MACD H4','signal-h4':'Signal H4','hist-h4':'Histogram H4',
+    'ema-h1':'EMA H1','ema-h4':'EMA H4'
+  };
+  var lines = ['📋 SMC/ICT CHECKLIST', '─────────────────'];
+  Object.keys(state).forEach(function(k) {
+    var dir = state[k];
+    var icon = dir === 'buy' || dir === 'yes' ? '🟢' : dir === 'sell' ? '🔴' : '⚪';
+    lines.push(icon + ' ' + (labelMap[k] || k) + ': ' + dir.toUpperCase());
+  });
+  lines.push('─────────────────');
+  lines.push('BUY: ' + netBuy + '  |  SELL: ' + sells + '  |  ' + total + '/' + TOTAL);
+  lines.push(verdict);
+  return lines.join('\n');
+}
+
+function sendResult() {
+  var text = buildResultText();
+  if (tg && tg.sendData) {
+    tg.sendData(text);
+  } else {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(function() {
+        alert('Đã copy kết quả! Paste vào Telegram nhé.');
+      });
+    } else {
+      alert(text);
+    }
+  }
+}
+
+if (tg && tg.MainButton) {
+  tg.MainButton.setText('Gửi kết quả vào chat');
+  tg.MainButton.onClick(sendResult);
+}
+
+function resetAll() {
+  state = {};
+  document.querySelectorAll('.radio-btn').forEach(function(b){ b.className = 'radio-btn'; });
+  document.getElementById('sc-total').textContent = '0/' + TOTAL;
+  document.getElementById('sc-buy').textContent   = '0';
+  document.getElementById('sc-sell').textContent  = '0';
+  document.getElementById('pg-total').style.width = '0%';
+  var box = document.getElementById('verdict-box');
+  box.style.display = 'none';
+  box.className = 'verdict';
+  if (tg && tg.MainButton) tg.MainButton.hide();
+}
+</script>
+</body>
+</html>
